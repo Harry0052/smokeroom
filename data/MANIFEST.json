@@ -1,0 +1,36 @@
+{
+  "dataset": "Tellus indoor-outdoor-commercial-campus",
+  "license": "MIT",
+  "files": {
+    "2023-11": {
+      "url": "https://storage.googleapis.com/tellus-public-datasets/indoor-outdoor-commercial-campus/data/data/2023-11.csv",
+      "bytes": 1093002,
+      "sha256": "8f9f7f67783f12ade556ac8156185548ce166f782ffc9e6cd2d1047aa9ba52a9"
+    },
+    "2023-12": {
+      "url": "https://storage.googleapis.com/tellus-public-datasets/indoor-outdoor-commercial-campus/data/data/2023-12.csv",
+      "bytes": 1249138,
+      "sha256": "d7d8a14138258802a99af5e1d010a3a56fc2da326aa311794478b22c9b4f357b"
+    },
+    "2024-07": {
+      "url": "https://storage.googleapis.com/tellus-public-datasets/indoor-outdoor-commercial-campus/data/data/2024-07.csv",
+      "bytes": 1530172,
+      "sha256": "bb56f3440785797c88947131e4207825ada6687df692fa1e0919f6753b95c9dd"
+    },
+    "2024-08": {
+      "url": "https://storage.googleapis.com/tellus-public-datasets/indoor-outdoor-commercial-campus/data/data/2024-08.csv",
+      "bytes": 1538961,
+      "sha256": "cb95636fa0c1d8a9543d3f5a19b75cfd4d9375d3ad49b9033a0e7875810aad40"
+    },
+    "2024-11": {
+      "url": "https://storage.googleapis.com/tellus-public-datasets/indoor-outdoor-commercial-campus/data/data/2024-11.csv",
+      "bytes": 1395190,
+      "sha256": "a514df345752af7b58648e48ae333f1a298f069153750e79e5ba6f9337541ca7"
+    },
+    "2024-12": {
+      "url": "https://storage.googleapis.com/tellus-public-datasets/indoor-outdoor-commercial-campus/data/data/2024-12.csv",
+      "bytes": 1500976,
+      "sha256": "7dd0aed8cc49ea0138ca922e8b2787b8be0d6fe04b64b394b833a2d1da19d3bf"
+    }
+  }
+}

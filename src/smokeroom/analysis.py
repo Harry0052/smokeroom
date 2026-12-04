@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import numpy as np
 from scipy.optimize import least_squares
 
-from smokeroom.model import step_concentration
+from smokeroom.model import advance, check_step_inputs
 
 # A grid point this close, relatively, to the best calibration SSE is another
 # plausible parameter choice. Distance is measured after scaling each fitted
@@ -197,14 +197,40 @@ def _parameter_key(parameters: dict) -> tuple:
     return tuple(parameters[name] for name in sorted(parameters))
 
 
+def _plan(loaded: dict) -> dict:
+    """Parameter-independent timeline structure, built once per trial."""
+    plan = loaded.get("_plan")
+    if plan is None:
+        config = loaded["config"]
+        unique: dict[datetime, dict] = {}
+        for row in loaded["rows"]:
+            unique.setdefault(row["utc"], row)
+        times = sorted(unique)
+        steps = []
+        for index, instant in enumerate(times[:-1]):
+            dt_hours = (times[index + 1] - instant).total_seconds() / 3600.0
+            steps.append(
+                (
+                    unique[instant]["outdoor_ug_m3"],
+                    dt_hours,
+                    _filtration(config, instant),
+                )
+            )
+        plan = {"times": times, "steps": steps}
+        loaded["_plan"] = plan
+    return plan
+
+
 def _timeline(loaded: dict, parameters: dict) -> dict[datetime, dict]:
-    config = loaded["config"]
-    unique: dict[datetime, dict] = {}
-    for row in loaded["rows"]:
-        unique.setdefault(row["utc"], row)
-    times = sorted(unique)
+    plan = _plan(loaded)
+    times, steps = plan["times"], plan["steps"]
+    penetration = parameters["penetration"]
+    exchange = parameters["air_exchange_per_h"]
+    deposition = parameters["deposition_per_h"]
+    concentration = loaded["config"]["initial_indoor_ug_m3"]
+    # Same checks as step_concentration, run once for the parameters.
+    check_step_inputs(concentration, 0.0, 0.0, penetration, exchange, deposition, 0.0)
     state: dict[datetime, dict] = {}
-    concentration = config["initial_indoor_ug_m3"]
     blocked_after = False
     for index, instant in enumerate(times):
         if blocked_after:
@@ -216,20 +242,18 @@ def _timeline(loaded: dict, parameters: dict) -> dict[datetime, dict]:
         state[instant] = {"predicted_ug_m3": concentration, "prediction_state": "ok"}
         if index == len(times) - 1:
             continue
-        outdoor = unique[instant]["outdoor_ug_m3"]
+        outdoor, dt_hours, filtration = steps[index]
         if outdoor is None:
             blocked_after = True
             continue
-        following = times[index + 1]
-        dt_hours = (following - instant).total_seconds() / 3600.0
-        concentration = step_concentration(
+        concentration = advance(
             concentration,
             outdoor,
             dt_hours,
-            parameters["penetration"],
-            parameters["air_exchange_per_h"],
-            parameters["deposition_per_h"],
-            _filtration(config, instant),
+            penetration,
+            exchange,
+            deposition,
+            filtration,
         )
     return state
 

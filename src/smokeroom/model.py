@@ -29,6 +29,36 @@ def step_concentration(
     filtration_per_h: float,
 ) -> float:
     """Advance indoor PM2.5 across one interval with constant inputs."""
+    check_step_inputs(
+        concentration_ug_m3,
+        outdoor_ug_m3,
+        dt_hours,
+        penetration,
+        air_exchange_per_h,
+        deposition_per_h,
+        filtration_per_h,
+    )
+    return advance(
+        concentration_ug_m3,
+        outdoor_ug_m3,
+        dt_hours,
+        penetration,
+        air_exchange_per_h,
+        deposition_per_h,
+        filtration_per_h,
+    )
+
+
+def check_step_inputs(
+    concentration_ug_m3: float,
+    outdoor_ug_m3: float,
+    dt_hours: float,
+    penetration: float,
+    air_exchange_per_h: float,
+    deposition_per_h: float,
+    filtration_per_h: float,
+) -> None:
+    """Raise ContractError unless every input is finite, nonnegative, in unit range."""
     _require_nonnegative("concentration_ug_m3", concentration_ug_m3, "ug/m3")
     _require_nonnegative("outdoor_ug_m3", outdoor_ug_m3, "ug/m3")
     _require_nonnegative("dt_hours", dt_hours, "h")
@@ -37,6 +67,17 @@ def step_concentration(
     _require_nonnegative("deposition_per_h", deposition_per_h, "1/h")
     _require_nonnegative("filtration_per_h", filtration_per_h, "1/h")
 
+
+def advance(
+    concentration_ug_m3: float,
+    outdoor_ug_m3: float,
+    dt_hours: float,
+    penetration: float,
+    air_exchange_per_h: float,
+    deposition_per_h: float,
+    filtration_per_h: float,
+) -> float:
+    """Closed-form step without input checks. Callers must have run check_step_inputs."""
     removal = air_exchange_per_h + deposition_per_h + filtration_per_h
     inflow = penetration * air_exchange_per_h * outdoor_ug_m3
     if removal == 0.0:

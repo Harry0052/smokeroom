@@ -7,3 +7,10 @@ dist/
 build/
 outputs/
 .playwright-mcp/
+data/raw/
+demo/node_modules/
+demo/dist/
+demo/public/data/
+demo/test-results/
+coverage*
+.coverage

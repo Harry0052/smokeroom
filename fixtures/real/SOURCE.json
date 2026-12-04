@@ -1,0 +1,11 @@
+{
+ "source": "Tellus indoor-outdoor-commercial-campus (MIT), room C, outdoor = mean of B,S,V",
+ "source_files": {
+  "2024-07": "bb56f3440785797c88947131e4207825ada6687df692fa1e0919f6753b95c9dd",
+  "2024-08": "cb95636fa0c1d8a9543d3f5a19b75cfd4d9375d3ad49b9033a0e7875810aad40"
+ },
+ "fixture_sha256": {
+  "measurements.csv": "0861b26c1db834e942ba402e679375268ee91c453657c2cccd25b2c0353ec75b",
+  "config.json": "fd7a198134b1a61392cef069576bc49b94ece1468ae681ff76f5e3dca7c6b93c"
+ }
+}
