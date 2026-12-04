@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: the demo renders when the browser blocks storage (it used to stay blank).
+- Changed: the release workflow runs when the owner pushes a version tag; it no longer creates tags itself.
+
 ## 0.2.0 - 2026-12-04
 
 - Live demo (GitHub Pages, deployed from `main`): held-out comparison on real Tellus indoor/outdoor PM2.5, explorable by episode, room, assumed air exchange and calibration share, with CSV download.
