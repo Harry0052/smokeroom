@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 - 2026-12-04
+
+- Live demo (GitHub Pages, deployed from `main`): held-out comparison on real Tellus indoor/outdoor PM2.5, explorable by episode, room, assumed air exchange and calibration share, with CSV download.
+- Real-data ingest: `scripts/fetch_data.py` (SHA-256 manifest), `smokeroom.realdata`, `docs/data-sources.md`.
+- `smokeroom.stats`: block-bootstrap intervals and paired comparison with a constant baseline.
+- Real-data validation section in `docs/validation.md`; real fixture in `fixtures/real/`.
+- Performance: timeline plan built once per trial, 0.083 s to 0.030 s per fit (`docs/PERFORMANCE.md`).
+- Repo standards: CI with coverage and e2e, deploy and release workflows, Dependabot, issue/PR templates, code of conduct, foundation and architecture docs, third-party notices.
+
 ## 0.1.0
 
 - Schema-1 hourly PM2.5 trials with a declared filtration schedule.

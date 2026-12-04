@@ -1,6 +1,6 @@
 """Time and profile evaluate_trial on a real 624-hour Tellus window (room M, a=1).
 
-    python scripts/profile_engine.py [--profile]
+python scripts/profile_engine.py [--profile]
 """
 
 from __future__ import annotations
@@ -32,7 +32,13 @@ def main() -> None:
     grid = hour_grid(datetime(2023, 11, 25, tzinfo=timezone.utc), 624)
     with tempfile.TemporaryDirectory() as tmp:
         meas, cfg = write_trial(
-            Path(tmp), "perf", grid, [series["M"].get(w) for w in grid], outdoor_series(series, grid), 312, 1.0
+            Path(tmp),
+            "perf",
+            grid,
+            [series["M"].get(w) for w in grid],
+            outdoor_series(series, grid),
+            312,
+            1.0,
         )
         loaded = load_trial(meas, cfg)
         if args.profile:
@@ -45,7 +51,9 @@ def main() -> None:
             start = time.perf_counter()
             evaluate_trial(loaded)
             times.append(time.perf_counter() - start)
-        print(f"evaluate_trial 624 rows: median {statistics.median(times):.3f}s min {min(times):.3f}s over {args.repeat} runs")
+        print(
+            f"evaluate_trial 624 rows: median {statistics.median(times):.3f}s min {min(times):.3f}s over {args.repeat} runs"
+        )
 
 
 if __name__ == "__main__":

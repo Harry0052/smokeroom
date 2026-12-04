@@ -95,3 +95,43 @@ held-out spike is not used in the fit. No real monitor series is included,
 so the numbers above are synthetic checks, not a field validation. A second
 parameter vector is reported only when a coarse grid point matches the
 calibration loss about as well as the optimum.
+
+## Real-data validation (0.2.0)
+
+Source: Tellus campus data (MIT), see `data-sources.md`. Engine: `smokeroom.analysis.evaluate_trial`
+run by `scripts/build_demo_data.py` on 3 episodes and 34 room windows (7 + 15 + 12). Parameters
+(penetration, deposition) are fitted on the first 50% or 70% of each window only; held-out metrics use
+the remaining hours with both readings present. The comparator is a constant equal to the calibration
+mean of the room. Intervals are 95% moving-block bootstrap (24 h blocks, 2000 resamples, seed fixed).
+
+| assumed air exchange | calibration | rooms | median held-out MAE (ug/m3) | median bias | MAE better than constant (CI excludes 0) | flagged "supported" | min usable fraction |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.5/h | 50% | 34 | 1.06 | -0.21 | 30 | 8 | 0.94 |
+| 0.5/h | 70% | 34 | 0.81 | -0.28 | 31 | 11 | 0.98 |
+| 1.0/h | 50% | 34 | 1.06 | -0.21 | 30 | 8 | 0.94 |
+| 1.0/h | 70% | 34 | 0.81 | -0.27 | 32 | 8 | 0.98 |
+| 2.0/h | 50% | 34 | 1.06 | -0.21 | 30 | 8 | 0.94 |
+| 2.0/h | 70% | 34 | 0.80 | -0.27 | 32 | 5 | 0.98 |
+
+Reading this honestly:
+
+- The model beats the constant-at-calibration-mean comparator in about 30 of 34 windows, with
+  paired effect sizes mostly above 1 in the summer window. Indoor PM2.5 here is mostly a low,
+  lagged copy of outdoor PM2.5, which the mass balance captures. Absolute errors are small (median about 1 ug/m3)
+  because indoor levels are small.
+- Only 5 to 11 of 34 comparisons pass the "not weak" rules: at 1.0/h and 50% calibration, 12 of 34 fits are unidentifiable and 17 have a single hour with a
+  residual above 10 ug/m3. Penetration reaching 1.0 or deposition reaching its bound in several windows
+  (seen in the demo table) is a sign the one-zone model is absorbing unmodelled behaviour (HVAC cycling, indoor sources).
+- Predictions barely change with the assumed air-exchange rate: `P a / (a + k_dep)` and `a + k_dep` are
+  fitted through two parameters, so air exchange is not separately identifiable from PM2.5 alone. The demo
+  therefore treats it as an assumption, and the identifiability flag is the warning.
+- No claim is made about wildfire smoke specifically, or about any filtration effect: no filtration
+  schedule exists in the data (declared 0/h).
+- Reproduce: `python scripts/fetch_data.py && python scripts/build_demo_data.py`. The table was computed from the
+  generated JSON on 2026-12-04.
+
+## Statistics and assumptions
+
+MAE and the MAE difference carry block-bootstrap intervals; effect size is paired Cohen's d of absolute-error differences.
+Assumptions: residuals are stationary within a window and dependence is shorter than 24 h; episodes and rooms are
+not independent (one campus, shared outdoor air), so counts above are descriptive, not a population estimate.

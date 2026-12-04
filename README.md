@@ -1,9 +1,55 @@
 # SmokeRoom
 
-Compare observed single-room PM2.5 with a one-zone filtration model on a
-held-out window. The bundled trials are synthetic. A modeled concentration
-is not a room-safety rating, and the tool does not say whether to stay or
-leave.
+[![Live demo](https://img.shields.io/badge/live%20demo-open-1f5fd1)](https://harry0052.github.io/smokeroom/)
+[![CI](https://github.com/Harry0052/smokeroom/actions/workflows/ci.yml/badge.svg)](https://github.com/Harry0052/smokeroom/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Harry0052/smokeroom)](https://github.com/Harry0052/smokeroom/releases)
+[![Coverage](https://img.shields.io/endpoint?url=https://harry0052.github.io/smokeroom/badges/coverage.json)](https://harry0052.github.io/smokeroom/)
+
+**Live demo: <https://harry0052.github.io/smokeroom/>**
+
+Fit a one-zone indoor PM2.5 filtration model on part of a real indoor/outdoor record, then compare it with the held-out hours, with error metrics, bootstrap intervals and an explicit "weak comparison" flag.
+
+![SmokeRoom demo](docs/assets/demo.png)
+
+Retrospective evaluation only. A modelled concentration is not a room-safety rating, and the tool does not say whether to stay or leave. Research software, not advice.
+
+## Features
+
+- Schema-1 trials: timestamped indoor and outdoor PM2.5, declared filtration schedule, traceable quality flags (absent sensor, duplicate, timezone offset).
+- Exact closed-form one-zone mass balance, checked against analytic decay and steady state.
+- Calibration-only fitting (bounded least squares) with an identifiability check; held-out MAE, bias and usable fraction reported together.
+- Block-bootstrap intervals and a paired comparison against a constant baseline (`src/smokeroom/stats.py`).
+- Real data: the Tellus campus indoor/outdoor PM2.5 dataset (MIT), fetched with checksum verification (`docs/data-sources.md`).
+- Interactive demo: episode, room, assumed air exchange and calibration share; charts, table, CSV download. Modelled lines are labelled simulated; aggregate validation is in `docs/validation.md`.
+
+```mermaid
+flowchart LR
+  F[fetch_data.py] --> R[real monthly CSV] --> D[realdata.py] --> V[validate.py] --> A[analysis.py + model.py] --> S[stats.py] --> J[episodes.json] --> W[demo site]
+  A --> C[cli: result.json, report.html]
+```
+
+## Quickstart
+
+```bash
+make install && make demo      # fetch real data, run the engine, build and serve the demo
+```
+
+Other commands: `make lint`, `make test`, `make e2e`, `make fetch-data`, `make screenshot`. The demo is deployed from `main` to GitHub Pages by `.github/workflows/deploy-demo.yml`.
+
+## Tech stack
+
+Python 3.11+, NumPy, SciPy, pytest; demo in Vite, TypeScript and Chart.js (bundled, no CDN); Playwright for end-to-end tests. Licenses of every direct dependency: `THIRD_PARTY_NOTICES.md`. Design notes: `docs/foundation.md`, `docs/ARCHITECTURE.md`, `docs/PERFORMANCE.md`.
+
+## Roadmap
+
+Declared air-cleaner schedules from field studies with a known filtration intervention; indoor-source terms; Pyodide in-browser execution.
+
+## Contributing
+
+See `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md`.
+
+## CLI
 
 ## Prerequisites
 
@@ -17,9 +63,7 @@ Pinned runtime packages, from `pyproject.toml`:
 - NumPy 1.26.4
 - SciPy 1.14.1
 
-Development checks also install pytest 9.2.0 and ruff 0.8.6. No data are
-downloaded at run time. There is no separate hardware, live-sensor, or
-real-monitoring demo.
+Development checks also install pytest 9.2.0 and ruff 0.8.6. The CLI downloads nothing; `scripts/fetch_data.py` does, for the demo.
 
 ## Install
 
@@ -81,16 +125,15 @@ notes, the seed, and file checksums are in `fixtures/MANIFEST.json`.
 
 ## Fixture terms
 
-The CSV and JSON trials in `fixtures/` are original synthetic series released
-under CC0-1.0. They are not observations from a monitoring network. The noisy
-trial uses random seed `20241123` only for its Gaussian noise. Real series
-are out of scope until calibration, redistribution permission, collection
-dates, and station metadata are recorded.
+The `noiseless` and `noisy` trials in `fixtures/` are original synthetic series released
+under CC0-1.0, used only as analytic test inputs. The noisy trial uses random seed
+`20241123` only for its Gaussian noise. `fixtures/real/` is cut from the Tellus data (MIT);
+source and checksums are in `fixtures/real/SOURCE.json`. The demo shows real data only.
 
 ## License and changes
 
 The program is MIT. See `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, and
-`SECURITY.md`. Version 0.1.0 is the first release candidate.
+`SECURITY.md`. Current version: 0.2.0.
 
 ## Scope
 
