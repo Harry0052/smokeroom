@@ -37,6 +37,15 @@ make install && make demo      # fetch real data, run the engine, build and serv
 
 Other commands: `make lint`, `make test`, `make e2e`, `make fetch-data`, `make screenshot`. The demo is deployed from `main` to GitHub Pages by `.github/workflows/deploy-demo.yml`.
 
+## Tests
+
+```bash
+make lint && make test     # ruff, then pytest with line coverage
+make e2e                   # Playwright against the locally built demo
+```
+
+The unit suite covers the analytic checks (decay, steady state), quality flags, calibration isolation and the real-data ingest; the end-to-end suite asserts the held-out metrics the demo shows for the real Tellus windows.
+
 ## Tech stack
 
 Python 3.11+, NumPy, SciPy, pytest; demo in Vite, TypeScript and Chart.js (bundled, no CDN); Playwright for end-to-end tests. Licenses of every direct dependency: `THIRD_PARTY_NOTICES.md`. Design notes: `docs/foundation.md`, `docs/ARCHITECTURE.md`, `docs/PERFORMANCE.md`.
@@ -49,9 +58,9 @@ Declared air-cleaner schedules from field studies with a known filtration interv
 
 See `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md`.
 
-## CLI
+## Command-line use
 
-## Prerequisites
+### Prerequisites
 
 Verified on Ubuntu with CPython 3.12. The same commands are the supported
 path for CPython 3.11 or newer. Windows virtual environments use
@@ -65,7 +74,7 @@ Pinned runtime packages, from `pyproject.toml`:
 
 Development checks also install pytest 9.2.0 and ruff 0.8.6. The CLI downloads nothing; `scripts/fetch_data.py` does, for the demo.
 
-## Install
+### Install
 
 ```bash
 python3 -m venv .venv
@@ -74,7 +83,7 @@ python3 -m venv .venv
 .venv/bin/pytest
 ```
 
-## Demo
+### Fixture demo
 
 After that install, one command runs the noiseless fixture:
 
@@ -123,7 +132,7 @@ Input and output shapes are in `docs/schema.md`. The closed-form reference
 for the noiseless trial is in `fixtures/oracle/noiseless.md`. Generation
 notes, the seed, and file checksums are in `fixtures/MANIFEST.json`.
 
-## Fixture terms
+### Fixture terms
 
 The `noiseless` and `noisy` trials in `fixtures/` are original synthetic series released
 under CC0-1.0, used only as analytic test inputs. The noisy trial uses random seed
